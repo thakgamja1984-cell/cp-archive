@@ -1,0 +1,5 @@
+# 평문 원본·비밀번호는 이 저장소에 올리지 않는다 (안전망)
+.publish-secret
+data/archive.js
+*.pdf
+scripts/
