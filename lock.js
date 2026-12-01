@@ -259,8 +259,8 @@
       try {
         win.document.write(
           '<!doctype html><meta charset="utf-8"><title>PDF 복호화 중…</title>' +
-          '<body style="font-family:system-ui,-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;' +
-          'padding:40px;color:#3c4a4c">PDF를 복호화하는 중입니다…</body>'
+          '<body style="font-family:\'Noto Sans KR\',system-ui,-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;' +
+          'padding:40px;color:#334155">PDF를 복호화하는 중입니다…</body>'
         );
       } catch (e) {}
     }
