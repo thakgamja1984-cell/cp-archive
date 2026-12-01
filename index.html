@@ -54,7 +54,28 @@
         <span class="brand__sub">치료 · 논문 정리</span>
       </span>
     </a>
-    <nav class="site-nav" id="siteNav" aria-label="카테고리"></nav>
+    <div class="menu" id="siteMenu">
+      <button
+        class="menu__btn"
+        id="menuButton"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menuPanel"
+        aria-label="카테고리 메뉴"
+      >
+        <svg class="menu__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span class="menu__label" id="menuLabel">메뉴</span>
+        <svg class="menu__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div class="menu__panel" id="menuPanel" hidden>
+        <p class="menu__head" id="menuHead">카테고리</p>
+        <div class="menu__list" id="menuList" role="group" aria-labelledby="menuHead"></div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -76,8 +97,14 @@
     </div>
   </div>
 
-  <div class="filters">
-    <div class="filters__row" id="filterRow" role="group" aria-label="카테고리 필터"></div>
+  <div class="filters" id="filtersBox">
+    <div class="current" id="currentBar" hidden>
+      <span class="current__name" id="currentName"></span>
+      <span class="current__count" id="currentCount"></span>
+      <button class="current__reset" id="resetCategory" type="button">
+        <span class="current__x" aria-hidden="true">×</span>처음 화면으로
+      </button>
+    </div>
     <p class="filters__status" id="statusLine" role="status" aria-live="polite"></p>
   </div>
 
@@ -85,7 +112,7 @@
     <div class="landing" id="landingHint">
       <img class="landing__img" src="assets/landing-graphic.png" alt="엄마와 아이가 나란히 앉아 있는 수채화 일러스트" width="700" height="753" decoding="async" />
       <h2 class="landing__title">오늘도 아이의 속도에 맞춰, 한 걸음씩</h2>
-      <p class="landing__hint">카테고리를 선택하거나 키워드를 입력해 보세요</p>
+      <p class="landing__hint">오른쪽 위 메뉴에서 카테고리를 고르거나 키워드를 입력해 보세요</p>
       <section class="today" id="todaySection" aria-labelledby="todayLabel" hidden>
         <div class="today__head">
           <h3 class="today__label" id="todayLabel">오늘 올라온 자료</h3>

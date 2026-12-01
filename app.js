@@ -86,8 +86,15 @@ window.__cpStartApp = function () {
   }
 
   /* ------------------------------------------------------------ 헤더/히어로 */
-  var navEl = document.getElementById("siteNav");
-  var filterEl = document.getElementById("filterRow");
+  var menuBtn = document.getElementById("menuButton");
+  var menuPanel = document.getElementById("menuPanel");
+  var menuList = document.getElementById("menuList");
+  var brandEl = document.querySelector(".brand");
+  var filtersBoxEl = document.getElementById("filtersBox");
+  var currentBarEl = document.getElementById("currentBar");
+  var currentNameEl = document.getElementById("currentName");
+  var currentCountEl = document.getElementById("currentCount");
+  var resetCatEl = document.getElementById("resetCategory");
   var statusEl = document.getElementById("statusLine");
   var gridEl = document.getElementById("cardGrid");
   var emptyEl = document.getElementById("emptyState");
@@ -95,20 +102,18 @@ window.__cpStartApp = function () {
   var searchEl = document.getElementById("searchInput");
   var clearEl = document.getElementById("searchClear");
 
+  function menuItemHTML(catId, name, n) {
+    return '<button class="menu__item" type="button" data-cat="' + esc(catId) + '">' +
+      '<span class="menu__dot" aria-hidden="true"></span>' +
+      '<span class="menu__name">' + esc(name) + "</span>" +
+      '<span class="menu__count">' + n + "</span>" +
+    "</button>";
+  }
+
   function renderChrome() {
-    var navHtml = "";
-    var filterHtml = "";
-    navHtml += '<button class="site-nav__link" type="button" data-cat="all">전체<span class="site-nav__count">' + ITEMS.length + "</span></button>";
-    filterHtml += '<button class="chip" type="button" data-cat="all" aria-pressed="false">전체<span class="chip__n">' + ITEMS.length + "</span></button>";
-    CATS.forEach(function (c) {
-      var n = countBy(c.id);
-      navHtml += '<button class="site-nav__link" type="button" data-cat="' + c.id + '">' +
-        esc(c.name) + '<span class="site-nav__count">' + n + "</span></button>";
-      filterHtml += '<button class="chip" type="button" data-cat="' + c.id + '" aria-pressed="false">' +
-        esc(c.name) + '<span class="chip__n">' + n + "</span></button>";
-    });
-    navEl.innerHTML = navHtml;
-    filterEl.innerHTML = filterHtml;
+    var menuHtml = menuItemHTML("all", "전체", ITEMS.length);
+    CATS.forEach(function (c) { menuHtml += menuItemHTML(c.id, c.name, countBy(c.id)); });
+    menuList.innerHTML = menuHtml;
 
     var papers = countBy("paper");
 
@@ -195,25 +200,33 @@ window.__cpStartApp = function () {
     emptyEl.hidden = landing || list.length !== 0;
     if (landingEl) landingEl.hidden = !landing;
 
-    if (landing) {
-      statusEl.innerHTML = "";
-    } else {
-      var parts = [];
-      if (state.query) parts.push('"' + state.query + '" 검색');
-      if (state.category !== null && state.category !== "all") parts.push(catName(state.category));
-      statusEl.innerHTML = parts.length
-        ? parts.join(" · ") + " — <b>" + list.length + "</b>개 항목"
-        : "전체 <b>" + list.length + "</b>개 항목" + (DATA.site.updated ? " · 최근 업데이트 " + fmtDate(DATA.site.updated) : "");
+    // 선택된 카테고리 막대 — 검색어로 좁혀졌을 때는 남은 개수를 보여 줍니다
+    var chosen = state.category !== null;
+    if (currentBarEl) {
+      currentBarEl.hidden = !chosen;
+      if (chosen) {
+        currentNameEl.textContent = state.category === "all" ? "전체" : catName(state.category);
+        currentCountEl.textContent = list.length + "개 항목";
+      }
     }
 
-    // 네비/필터 활성 표시
-    [navEl, filterEl].forEach(function (row) {
-      Array.prototype.forEach.call(row.querySelectorAll("[data-cat]"), function (btn) {
-        var on = btn.getAttribute("data-cat") === state.category;
-        if (btn.classList.contains("chip")) btn.setAttribute("aria-pressed", on ? "true" : "false");
-        else if (on) btn.setAttribute("aria-current", "true");
-        else btn.removeAttribute("aria-current");
-      });
+    if (landing) {
+      statusEl.innerHTML = "";
+    } else if (state.query) {
+      statusEl.innerHTML = state.query && !chosen
+        ? '"' + esc(state.query) + '" 검색 — <b>' + list.length + "</b>개 항목"
+        : '"' + esc(state.query) + '" 검색';
+    } else {
+      statusEl.innerHTML = "";
+    }
+
+    // 검색창과 카테고리 막대가 모두 비어 있으면 줄을 통째로 숨깁니다
+    if (filtersBoxEl) filtersBoxEl.hidden = landing ? !state.query : false;
+
+    // 메뉴 안의 현재 선택 표시
+    Array.prototype.forEach.call(menuList.querySelectorAll("[data-cat]"), function (btn) {
+      if (btn.getAttribute("data-cat") === state.category) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
     });
   }
 
@@ -353,6 +366,33 @@ window.__cpStartApp = function () {
   }
 
   /* ------------------------------------------------------------ 이벤트 */
+  /* 오른쪽 위 메뉴 — 열림/닫힘 상태를 aria-expanded 로 알리고, 패널은 부드럽게 펼칩니다 */
+  var menuCloseTimer = 0;
+
+  function isMenuOpen() {
+    return menuBtn.getAttribute("aria-expanded") === "true";
+  }
+
+  function openMenu() {
+    if (!menuPanel) return;
+    clearTimeout(menuCloseTimer);
+    menuPanel.hidden = false;
+    menuBtn.setAttribute("aria-expanded", "true");
+    // 한 프레임 뒤에 열림 클래스를 붙여야 전환 효과가 보입니다
+    window.requestAnimationFrame(function () { menuPanel.classList.add("is-open"); });
+  }
+
+  function closeMenu(returnFocus) {
+    if (!menuPanel || !isMenuOpen()) return;
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuPanel.classList.remove("is-open");
+    clearTimeout(menuCloseTimer);
+    menuCloseTimer = window.setTimeout(function () {
+      if (!isMenuOpen()) menuPanel.hidden = true;
+    }, 180);
+    if (returnFocus) menuBtn.focus({ preventScroll: true });
+  }
+
   function setCategory(cat) {
     state.category = cat;
     render();
@@ -360,15 +400,62 @@ window.__cpStartApp = function () {
     if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: "smooth" });
   }
 
-  navEl.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-cat]");
-    if (b) setCategory(b.getAttribute("data-cat"));
+  /* 처음 화면(수채화 일러스트 + 오늘 올라온 자료)으로 */
+  function goHome() {
+    closeMenu(false);
+    searchEl.value = "";
+    state.query = "";
+    state.category = null;
+    clearEl.classList.remove("is-visible");
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 무시 */ }
+  }
+
+  menuBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (isMenuOpen()) closeMenu(false);
+    else openMenu();
   });
 
-  filterEl.addEventListener("click", function (e) {
+  menuList.addEventListener("click", function (e) {
     var b = e.target.closest("[data-cat]");
-    if (b) setCategory(b.getAttribute("data-cat"));
+    if (!b) return;
+    setCategory(b.getAttribute("data-cat"));
+    closeMenu(true);
   });
+
+  // 메뉴 밖을 누르면 닫기
+  document.addEventListener("click", function (e) {
+    if (!isMenuOpen()) return;
+    if (menuPanel.contains(e.target) || menuBtn.contains(e.target)) return;
+    closeMenu(false);
+  });
+
+  // 메뉴 안에서는 위/아래·Home/End 로 옮겨 다닐 수 있게
+  menuPanel.addEventListener("keydown", function (e) {
+    var keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+    if (keys.indexOf(e.key) === -1) return;
+    var items = Array.prototype.slice.call(menuList.querySelectorAll(".menu__item"));
+    if (!items.length) return;
+    e.preventDefault();
+    var i = items.indexOf(document.activeElement);
+    if (e.key === "Home") i = 0;
+    else if (e.key === "End") i = items.length - 1;
+    else if (i < 0) i = e.key === "ArrowDown" ? 0 : items.length - 1;
+    else i = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items[i].focus({ preventScroll: true });
+  });
+
+  // 헤더 왼쪽 로고 → 첫 화면으로
+  if (brandEl) {
+    brandEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      goHome();
+    });
+  }
+
+  if (resetCatEl) resetCatEl.addEventListener("click", goHome);
 
   gridEl.addEventListener("click", function (e) {
     var openBtn = e.target.closest("[data-open]");
@@ -409,7 +496,10 @@ window.__cpStartApp = function () {
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+    if (e.key === "Escape") {
+      if (modal.classList.contains("is-open")) closeModal();
+      else if (isMenuOpen()) closeMenu(true);
+    }
     trapFocus(e);
     // "/" 로 검색창 이동
     if (e.key === "/" && !modal.classList.contains("is-open")) {
