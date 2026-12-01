@@ -222,7 +222,7 @@ window.__cpStartApp = function () {
   var modalPanel = document.getElementById("modalPanel");
   var modalContent = document.getElementById("modalContent");
   var modalClose = document.getElementById("modalClose");
-  var ACCENTS = { pt: "#2563eb", ot: "#0d9488", st: "#4f46e5", si: "#0891b2", paper: "#2563eb" };
+  var ACCENTS = { pt: "#ac4163", ot: "#ab4c31", st: "#7a529e", si: "#436f68", paper: "#ac4163" };
 
   function sectionHTML(sec) {
     var html = '<section class="section"><h3 class="section__title">' + esc(sec.heading) + "</h3>";
@@ -248,7 +248,7 @@ window.__cpStartApp = function () {
 
   function modalHTML(it) {
     var cat = CAT_MAP[it.category] || { name: it.category };
-    var accent = ACCENTS[it.category] || "#2563eb";
+    var accent = ACCENTS[it.category] || "#ac4163";
 
     var metaBits = [];
     if (it.date) metaBits.push("<span>정리 " + fmtDate(it.date) + "</span>");
@@ -325,7 +325,7 @@ window.__cpStartApp = function () {
     document.body.style.overflow = "hidden";
     modal.scrollTop = 0;
     var panel = modalPanel;
-    panel.style.setProperty("--panel-accent", ACCENTS[it.category] || "#2563eb");
+    panel.style.setProperty("--panel-accent", ACCENTS[it.category] || "#ac4163");
     modalClose.focus({ preventScroll: true });
     if (pushHash !== false) {
       try { history.replaceState(null, "", "#item=" + encodeURIComponent(id)); } catch (e) { /* 무시 */ }
