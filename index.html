@@ -83,8 +83,17 @@
 
   <section class="collection" id="collection" aria-label="아카이브 목록">
     <div class="landing" id="landingHint">
-      <img class="landing__img" src="assets/landing-graphic.png" alt="엄마와 아이가 나란히 앉아 있는 일러스트" width="828" height="800" decoding="async" />
+      <img class="landing__img" src="assets/landing-graphic.png" alt="엄마와 아이가 나란히 앉아 있는 수채화 일러스트" width="700" height="753" decoding="async" />
+      <h2 class="landing__title">오늘도 아이의 속도에 맞춰, 한 걸음씩</h2>
       <p class="landing__hint">카테고리를 선택하거나 키워드를 입력해 보세요</p>
+      <section class="today" id="todaySection" aria-labelledby="todayLabel" hidden>
+        <div class="today__head">
+          <h3 class="today__label" id="todayLabel">오늘 올라온 자료</h3>
+          <span class="today__date" id="todayDate"></span>
+          <span class="today__rule" aria-hidden="true"></span>
+        </div>
+        <ul class="today__list" id="todayList"></ul>
+      </section>
     </div>
     <ul class="grid" id="cardGrid"></ul>
     <div class="empty" id="emptyState" hidden>

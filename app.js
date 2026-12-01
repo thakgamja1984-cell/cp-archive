@@ -428,6 +428,67 @@ window.__cpStartApp = function () {
     } else if (modal.classList.contains("is-open")) closeModal();
   });
 
+  /* ------------------------------------------------ 오늘 올라온 자료 (첫 화면) */
+  /* 첫 화면 안내 아래에 오늘 날짜(한국 시간) 자료를 최대 2줄로 보여 줍니다.
+     아직 오늘 자료가 없는 시간대(자료는 보통 오전 8시 30분에 올라옵니다)에는
+     빈 박스 대신 가장 최근 날짜의 자료를 "최근 올라온 자료"로 보여 줍니다. */
+  var todayEl = document.getElementById("todaySection");
+  var todayLabelEl = document.getElementById("todayLabel");
+  var todayDateEl = document.getElementById("todayDate");
+  var todayListEl = document.getElementById("todayList");
+
+  function seoulISODate() {
+    var now = new Date();
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(now);
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      if (o.year && o.month && o.day) return o.year + "-" + o.month + "-" + o.day;
+    } catch (e) { /* Intl 을 못 씨는 환경은 아래로 */ }
+    return new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+
+  function todayRowHTML(it) {
+    var cat = CAT_MAP[it.category] || { name: it.category };
+    return '<li>' +
+      '<button class="today__row" type="button" data-open="' + esc(it.id) + '">' +
+        '<span class="today__badge" data-cat="' + esc(it.category) + '">' + esc(cat.name) + "</span>" +
+        '<span class="today__title">' + esc(it.title) + "</span>" +
+        '<span class="today__arrow" aria-hidden="true">→</span>' +
+      "</button>" +
+    "</li>";
+  }
+
+  function renderToday(force) {
+    if (!todayEl || !todayListEl) return;
+    var today = seoulISODate();
+    if (!force && todayEl.getAttribute("data-day") === today) return;
+    todayEl.setAttribute("data-day", today);
+
+    var ordered = sortedItems().filter(function (it) { return !!it.date; });
+    var isToday = ordered.some(function (it) { return it.date === today; });
+    var day = isToday ? today : (ordered.length ? ordered[0].date : null);
+    var picked = day
+      ? ordered.filter(function (it) { return it.date === day; }).slice(0, 2)
+      : [];
+
+    if (!picked.length) { todayEl.hidden = true; return; }
+
+    todayLabelEl.textContent = isToday ? "오늘 올라온 자료" : "최근 올라온 자료";
+    todayDateEl.textContent = fmtDate(day);
+    todayListEl.innerHTML = picked.map(todayRowHTML).join("");
+    todayEl.hidden = false;
+  }
+
+  if (todayListEl) {
+    todayListEl.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-open]");
+      if (btn) openModal(btn.getAttribute("data-open"));
+    });
+  }
+
   /* ------------------------------------------------------------ 시작 */
   // #item=... 공유 링크로 들어오면 모달 뒤에 카드 목록도 함께 펼쳐 둔다
   var deepLink = null;
@@ -440,6 +501,7 @@ window.__cpStartApp = function () {
 
   renderChrome();
   render();
+  renderToday(true);
 
   if (deepLink) openModal(deepLink, false);
 
