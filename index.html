@@ -50,7 +50,7 @@
     <a class="brand" href="./" aria-label="소아 뇌성마비 아카이브 홈">
       <span class="brand__mark" aria-hidden="true">CP</span>
       <span class="brand__text">
-        <span class="brand__title">소아 뇌성마비 아카이브</span>
+        <h1 class="brand__title">소아 뇌성마비 아카이브</h1>
         <span class="brand__sub">치료 · 논문 정리</span>
       </span>
     </a>
@@ -59,19 +59,6 @@
 </header>
 
 <main>
-  <section class="hero" aria-labelledby="heroTitle">
-    <p class="hero__eyebrow">Pediatric Cerebral Palsy Archive</p>
-    <h1 class="hero__title" id="heroTitle">
-      소아 뇌성마비 <em>치료와 논문을</em><br class="hero__br" />
-      한 곳에 정리합니다
-    </h1>
-    <p class="hero__desc">
-      물리치료·작업치료·연하치료·감각통합의 핵심 정리와, 새로 나온 논문의 요약을
-      같은 형식으로 모았습니다. 카드를 누르면 한눈에 보는 요약과 원문까지 확인할 수 있습니다.
-    </p>
-    <div class="hero__meta" id="heroMeta"></div>
-  </section>
-
   <div class="toolbar">
     <div class="search">
       <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -95,6 +82,7 @@
   </div>
 
   <section class="collection" id="collection" aria-label="아카이브 목록">
+    <p class="landing" id="landingHint">카테고리를 선택하거나 키워드를 입력해 보세요</p>
     <ul class="grid" id="cardGrid"></ul>
     <div class="empty" id="emptyState" hidden>
       <p class="empty__title">검색 결과가 없습니다</p>

@@ -14,7 +14,9 @@ window.__cpStartApp = function () {
   var CAT_MAP = {};
   CATS.forEach(function (c) { CAT_MAP[c.id] = c; });
 
-  var state = { query: "", category: "all" };
+  /* 카테고리를 고르기 전에는 카드를 그리지 않고 조용한 첫 화면만 보여 줍니다.
+     category 가 null 이면 "아직 아무것도 고르지 않은" 상태입니다. */
+  var state = { query: "", category: null };
   var lastFocus = null;
 
   /* ------------------------------------------------------------ 유틸 */
@@ -89,14 +91,15 @@ window.__cpStartApp = function () {
   var statusEl = document.getElementById("statusLine");
   var gridEl = document.getElementById("cardGrid");
   var emptyEl = document.getElementById("emptyState");
+  var landingEl = document.getElementById("landingHint");
   var searchEl = document.getElementById("searchInput");
   var clearEl = document.getElementById("searchClear");
 
   function renderChrome() {
     var navHtml = "";
     var filterHtml = "";
-    navHtml += '<button class="site-nav__link" type="button" data-cat="all" aria-current="true">전체<span class="site-nav__count">' + ITEMS.length + "</span></button>";
-    filterHtml += '<button class="chip" type="button" data-cat="all" aria-pressed="true">전체<span class="chip__n">' + ITEMS.length + "</span></button>";
+    navHtml += '<button class="site-nav__link" type="button" data-cat="all">전체<span class="site-nav__count">' + ITEMS.length + "</span></button>";
+    filterHtml += '<button class="chip" type="button" data-cat="all" aria-pressed="false">전체<span class="chip__n">' + ITEMS.length + "</span></button>";
     CATS.forEach(function (c) {
       var n = countBy(c.id);
       navHtml += '<button class="site-nav__link" type="button" data-cat="' + c.id + '">' +
@@ -107,13 +110,7 @@ window.__cpStartApp = function () {
     navEl.innerHTML = navHtml;
     filterEl.innerHTML = filterHtml;
 
-    var meta = document.getElementById("heroMeta");
     var papers = countBy("paper");
-    meta.innerHTML =
-      "<span>정리 <b>" + (ITEMS.length - papers) + "</b>개</span>" +
-      "<span>논문 <b>" + papers + "</b>편</span>" +
-      "<span>분야 <b>" + (CATS.length - 1) + "</b>개</span>" +
-      '<span>업데이트 <b>' + fmtDate(DATA.site.updated) + "</b></span>";
 
     var fu = document.getElementById("footerUpdated");
     if (fu) {
@@ -180,23 +177,34 @@ window.__cpStartApp = function () {
   function visibleItems() {
     var q = norm(state.query);
     return sortedItems().filter(function (it) {
-      if (state.category !== "all" && it.category !== state.category) return false;
+      if (state.category !== null && state.category !== "all" && it.category !== state.category) return false;
       if (q && it._search.indexOf(q) === -1) return false;
       return true;
     });
   }
 
-  function render() {
-    var list = visibleItems();
-    gridEl.innerHTML = list.map(cardHTML).join("");
-    emptyEl.hidden = list.length !== 0;
+  /* 아직 카테고리도 고르지 않고 검색어도 없는 첫 화면 */
+  function isLanding() {
+    return state.category === null && !state.query;
+  }
 
-    var parts = [];
-    if (state.query) parts.push('"' + state.query + '" 검색');
-    if (state.category !== "all") parts.push(catName(state.category));
-    statusEl.innerHTML = parts.length
-      ? parts.join(" · ") + " — <b>" + list.length + "</b>개 항목"
-      : "전체 <b>" + list.length + "</b>개 항목" + (DATA.site.updated ? " · 최근 업데이트 " + fmtDate(DATA.site.updated) : "");
+  function render() {
+    var landing = isLanding();
+    var list = landing ? [] : visibleItems();
+    gridEl.innerHTML = list.map(cardHTML).join("");
+    emptyEl.hidden = landing || list.length !== 0;
+    if (landingEl) landingEl.hidden = !landing;
+
+    if (landing) {
+      statusEl.innerHTML = "";
+    } else {
+      var parts = [];
+      if (state.query) parts.push('"' + state.query + '" 검색');
+      if (state.category !== null && state.category !== "all") parts.push(catName(state.category));
+      statusEl.innerHTML = parts.length
+        ? parts.join(" · ") + " — <b>" + list.length + "</b>개 항목"
+        : "전체 <b>" + list.length + "</b>개 항목" + (DATA.site.updated ? " · 최근 업데이트 " + fmtDate(DATA.site.updated) : "");
+    }
 
     // 네비/필터 활성 표시
     [navEl, filterEl].forEach(function (row) {
@@ -414,19 +422,26 @@ window.__cpStartApp = function () {
 
   window.addEventListener("hashchange", function () {
     var m = location.hash.match(/^#item=(.+)$/);
-    if (m) openModal(decodeURIComponent(m[1]), false);
-    else if (modal.classList.contains("is-open")) closeModal();
+    if (m) {
+      if (isLanding()) { state.category = "all"; render(); }
+      openModal(decodeURIComponent(m[1]), false);
+    } else if (modal.classList.contains("is-open")) closeModal();
   });
 
   /* ------------------------------------------------------------ 시작 */
+  // #item=... 공유 링크로 들어오면 모달 뒤에 카드 목록도 함께 펼쳐 둔다
+  var deepLink = null;
+  var m = location.hash.match(/^#item=(.+)$/);
+  if (m) {
+    var deepId = decodeURIComponent(m[1]);
+    if (ITEMS.some(function (i) { return i.id === deepId; })) deepLink = deepId;
+  }
+  if (deepLink) state.category = "all";
+
   renderChrome();
   render();
 
-  var m = location.hash.match(/^#item=(.+)$/);
-  if (m) {
-    var id = decodeURIComponent(m[1]);
-    if (ITEMS.some(function (i) { return i.id === id; })) openModal(id, false);
-  }
+  if (deepLink) openModal(deepLink, false);
 
   // 콘솔 확인용 (검증 스크립트에서 사용)
   window.__CP_ARCHIVE_READY = true;
