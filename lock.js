@@ -10,6 +10,8 @@
   var ARCHIVE_URL = "data/archive.enc.json";
   var STORE_KEY = "cpArchiveKey.v1";
   var MIN_ITER = 100000;
+  /* 빌드 시각 — PDF 암호문도 이전 빌드 캐시를 쓰지 않도록 URL 에 붙인다 */
+  var BUILD_VERSION = "20261201220618";
 
   var lockEl = document.getElementById("cpLock");
   var formEl = document.getElementById("cpLockForm");
@@ -216,7 +218,9 @@
 
   function fetchPdf(path) {
     if (!currentKey) return Promise.reject(new Error("먼저 잠금을 해제해 주세요."));
-    var url = /\.pdf$/i.test(String(path).split("?")[0].split("#")[0]) ? path + ".enc" : path;
+    var clean = String(path).split("?")[0].split("#")[0];
+    var url = /\.pdf$/i.test(clean) ? clean + ".enc" : path;
+    if (BUILD_VERSION && url.indexOf("?") === -1) url += "?v=" + BUILD_VERSION;
     return fetchJSON(url, "force-cache").then(function (payload) {
       return decryptPayload(currentKey, payload).then(function (bytes) {
         return new Blob([bytes], { type: "application/pdf" });
