@@ -1,6 +1,7 @@
 /* =============================================================================
    소아 뇌성마비 아카이브 — styles.css
-   화이트·블루 메디컬 노션형 — 깨끗한 흰 바탕, 쿨 슬레이트 선, 메디컬 블루 포인트.
+   화이트·블루 메디컬 노션형 — 깨끗한 흰 바탕, 메디컬 블루 포인트.
+   글씨색은 따뜻한 톤 — 제목·본문은 웜 차콜/에스프레소, 보조·메타는 웜그레이·토프.
    제목: 마루부리(MaruBuri) · 본문/UI: Noto Sans KR
    ========================================================================== */
 
@@ -50,24 +51,25 @@
   --surface-alt: #f8fafc;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
-  --ink: #0f172a;
-  --ink-soft: #334155;
-  --muted: #64748b;
-  --faint: #94a3b8;
+  /* 글씨색 — 따뜻한 톤 (웜 차콜 → 토프) */
+  --ink: #2c241e;        /* 제목·본문 기본 — 웜 에스프레소 (흰 바탕 대비 15.2:1) */
+  --ink-soft: #463a31;   /* 카드 요약·상세 본문 — 웜 다크 토프 (11.0:1) */
+  --muted: #665a51;      /* 보조·설명·출처 — 웜그레이 (6.7:1) */
+  --faint: #7a6d63;      /* 날짜·영문 제목·플레이스홀더 — 라이트 토프 (5.0:1) */
 
   /* 메디컬 블루 */
   --blue: #2563eb;
   --blue-deep: #1d4ed8;
   --blue-soft: #eff6ff;
   --blue-tint: #f5f9ff;
-  --slate: #475569;
+  --slate: #6b5b4e;
 
   /* 카테고리 배지 색 */
   --accent-pt: #2563eb;
   --accent-ot: #0d9488;
   --accent-st: #4f46e5;
   --accent-si: #0891b2;
-  --accent-paper: #475569;
+  --accent-paper: #6b5a4a;
 
   --radius: 12px;
   --radius-sm: 8px;
@@ -1085,6 +1087,7 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
 /* =============================================================================
    잠금 화면 (배포본 전용 — publish.py 가 자동으로 덧붙입니다)
    화이트·블루 메디컬 노션형 — 본문 styles.css 의 토큰·폰트를 그대로 씁니다.
+   글씨색도 본문과 같은 따뜻한 토큰(--ink/--ink-soft/--muted/--faint)을 씁니다.
    ========================================================================== */
 html.is-locked, html.is-locked body { overflow: hidden; }
 
@@ -1139,7 +1142,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--faint, #94a3b8);
+  color: var(--faint, #7a6d63);
   font-weight: 600;
 }
 .lock__title {
@@ -1149,11 +1152,11 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   font-weight: 600;
   line-height: 1.38;
   letter-spacing: -0.02em;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #2c241e);
 }
 .lock__desc {
   margin: 0 0 20px;
-  color: var(--muted, #64748b);
+  color: var(--muted, #665a51);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -1162,7 +1165,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   margin-bottom: 7px;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--ink-soft, #334155);
+  color: var(--ink-soft, #463a31);
 }
 .lock__field { position: relative; }
 .lock__input {
@@ -1171,12 +1174,12 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   border: 1px solid var(--line-strong, #cbd5e1);
   border-radius: 8px;
   background: var(--surface, #ffffff);
-  color: var(--ink, #0f172a);
+  color: var(--ink, #2c241e);
   font: inherit;
   font-size: 15px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.lock__input::placeholder { color: var(--faint, #94a3b8); }
+.lock__input::placeholder { color: var(--faint, #7a6d63); }
 .lock__input:focus {
   outline: none;
   border-color: var(--blue, #2563eb);
@@ -1189,7 +1192,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   transform: translateY(-50%);
   border: 0;
   background: transparent;
-  color: var(--muted, #64748b);
+  color: var(--muted, #665a51);
   font: inherit;
   font-size: 12.5px;
   padding: 5px 8px;
@@ -1204,7 +1207,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   gap: 8px;
   margin: 13px 0 16px;
   font-size: 13px;
-  color: var(--ink-soft, #334155);
+  color: var(--ink-soft, #463a31);
   cursor: pointer;
   user-select: none;
 }
@@ -1232,7 +1235,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   margin: 11px 0 0;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--muted, #64748b);
+  color: var(--muted, #665a51);
 }
 .lock__status.is-error { color: #b91c1c; }
 .lock__status.is-ok { color: var(--blue-deep, #1d4ed8); }
@@ -1244,7 +1247,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   border-top: 1px solid var(--line, #e2e8f0);
   font-size: 11.5px;
   line-height: 1.6;
-  color: var(--faint, #94a3b8);
+  color: var(--faint, #7a6d63);
 }
 
 /* PDF 복호화 안내 토스트 */
@@ -1257,8 +1260,8 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   max-width: min(92vw, 460px);
   padding: 10px 18px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.94);
-  color: #f8fafc;
+  background: rgba(44, 36, 30, 0.94);
+  color: #f9f3ec;
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
@@ -1273,7 +1276,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .lock-now {
   border: 1px solid var(--line, #e2e8f0);
   background: var(--surface, #ffffff);
-  color: var(--muted, #64748b);
+  color: var(--muted, #665a51);
   font: inherit;
   font-size: 12px;
   padding: 4px 11px;
