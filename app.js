@@ -87,6 +87,7 @@ window.__cpStartApp = function () {
 
   /* ------------------------------------------------------------ 헤더/히어로 */
   var menuBtn = document.getElementById("menuButton");
+  var menuWrap = document.getElementById("siteMenu");
   var menuPanel = document.getElementById("menuPanel");
   var menuList = document.getElementById("menuList");
   var brandEl = document.querySelector(".brand");
@@ -432,8 +433,8 @@ window.__cpStartApp = function () {
     closeMenu(false);
   });
 
-  // 메뉴 안에서는 위/아래·Home/End 로 옮겨 다닐 수 있게
-  menuPanel.addEventListener("keydown", function (e) {
+  // 메뉴 안에서는 위/아래·Home/End 로 옮겨 다닐 수 있게 (버튼에 초점이 있어도)
+  menuWrap.addEventListener("keydown", function (e) {
     var keys = ["ArrowDown", "ArrowUp", "Home", "End"];
     if (keys.indexOf(e.key) === -1) return;
     var items = Array.prototype.slice.call(menuList.querySelectorAll(".menu__item"));
@@ -445,6 +446,14 @@ window.__cpStartApp = function () {
     else if (i < 0) i = e.key === "ArrowDown" ? 0 : items.length - 1;
     else i = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
     items[i].focus({ preventScroll: true });
+  });
+
+  // Tab 등으로 메뉴 밖으로 초점이 나가면 닫기
+  menuPanel.addEventListener("focusout", function (e) {
+    var next = e.relatedTarget;
+    if (!next) return; // 바깥 클릭은 document click 이 처리합니다
+    if (menuPanel.contains(next) || next === menuBtn) return;
+    closeMenu(false);
   });
 
   // 헤더 왼쪽 로고 → 첫 화면으로
@@ -506,6 +515,7 @@ window.__cpStartApp = function () {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       e.preventDefault();
+      closeMenu(false);
       searchEl.focus();
     }
   });
