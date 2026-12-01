@@ -5,6 +5,7 @@
 
 - `data/archive.enc.json` — 아카이브 데이터 (PBKDF2-SHA256 100,000회 → AES-256-GCM)
 - `pdfs/*.pdf.enc` — 논문 PDF 암호문
+- `assets/landing-graphic.png` — 첫 화면 일러스트(내용이 담기지 않은 그림)
 - 평문 데이터·평문 PDF 는 이 저장소에 없습니다.
 
 ## 열람

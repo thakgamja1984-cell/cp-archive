@@ -603,10 +603,10 @@ main {
 }
 .empty p { margin: 0; font-size: 14px; }
 
-/* 첫 화면 — 카테고리를 고르기 전 조용한 안내 한 줄 */
+/* 첫 화면 — 카테고리를 고르기 전 따뜻한 일러스트와 조용한 안내 한 줄 */
 .landing {
   margin: 0;
-  padding: 76px 20px 88px;
+  padding: 36px 20px 72px;
   text-align: center;
   color: var(--muted);
   font-size: 14px;
@@ -614,6 +614,15 @@ main {
   letter-spacing: -0.01em;
   word-break: keep-all;
 }
+.landing__img {
+  display: block;
+  width: min(260px, 65vw);
+  height: auto;
+  margin: 0 auto 18px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.landing__hint { margin: 0; }
 .landing[hidden] { display: none; }
 
 /* ---------------------------------------------------------------- 소개 */
@@ -1027,7 +1036,7 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
   .brand__title { font-size: 15px; }
 
   .toolbar, .filters, .collection, .about { padding-left: 18px; padding-right: 18px; }
-  .landing { padding: 54px 16px 64px; font-size: 13.5px; }
+  .landing { padding: 28px 16px 56px; font-size: 13.5px; }
   .filters { padding-top: 14px; }
   .filters__row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
   .filters__row::-webkit-scrollbar { display: none; }
