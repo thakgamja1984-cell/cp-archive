@@ -11,7 +11,7 @@
   var STORE_KEY = "cpArchiveKey.v1";
   var MIN_ITER = 100000;
   /* 빌드 시각 — PDF 암호문도 이전 빌드 캐시를 쓰지 않도록 URL 에 붙인다 */
-  var BUILD_VERSION = "20261203155902";
+  var BUILD_VERSION = "20261204082810";
 
   var lockEl = document.getElementById("cpLock");
   var formEl = document.getElementById("cpLockForm");
