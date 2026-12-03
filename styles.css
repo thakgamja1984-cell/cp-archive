@@ -279,71 +279,11 @@ a:hover { color: var(--rose-deep); text-decoration-color: currentColor; }
 .menu__item[aria-current="true"] .menu__count { color: var(--rose-deep); }
 
 /* ---------------------------------------------------------------- 본문 시작 여백 */
+/* 상단 검색창을 없앤 자리 — 헤더와 첫 화면 일러스트 사이는 main 여백만으로 띄웁니다. */
 main {
   display: block;
-  padding-top: 30px;
+  padding-top: 40px;
 }
-
-/* ---------------------------------------------------------------- 검색 */
-.toolbar {
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 0 24px 4px;
-}
-
-.search {
-  position: relative;
-  max-width: 560px;
-}
-.search__icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 17px;
-  height: 17px;
-  color: var(--faint);
-  pointer-events: none;
-}
-.search__input {
-  width: 100%;
-  font: inherit;
-  font-size: 15px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
-  padding: 11px 44px 11px 42px;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-.search__input::placeholder { color: var(--faint); }
-.search__input:hover { border-color: #e2c6d0; }
-.search__input:focus {
-  outline: none;
-  background: var(--surface);
-  border-color: var(--rose);
-  box-shadow: 0 0 0 3px rgba(172, 65, 99, 0.16);
-}
-.search__clear {
-  position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 0;
-  background: var(--bg-deep);
-  color: var(--muted);
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 15px;
-  line-height: 1;
-  display: none;
-  place-items: center;
-}
-.search__clear.is-visible { display: grid; }
-.search__clear:hover { background: var(--line); color: var(--ink); }
 
 /* ---------------------------------------------------------------- 필터 */
 .filters {
@@ -1205,7 +1145,7 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
 
 @media (max-width: 760px) {
   body { font-size: 15.5px; }
-  main { padding-top: 22px; }
+  main { padding-top: 26px; }
   .site-header__inner { padding: 10px 18px; gap: 10px; }
   .brand__mark { width: 32px; height: 32px; border-radius: 8px; }
   .brand__title { font-size: 15px; }
@@ -1215,7 +1155,7 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
   .menu__item { padding: 8px 12px; }
   .menu__panel { padding: 8px; }
 
-  .toolbar, .filters, .collection, .about { padding-left: 18px; padding-right: 18px; }
+  .filters, .collection, .about { padding-left: 18px; padding-right: 18px; }
   .landing { padding: 24px 16px 52px; font-size: 13.5px; }
   .landing__img { margin-bottom: 16px; }
   .landing__title { font-size: 18.5px; }
@@ -1258,7 +1198,7 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
 }
 
 @media print {
-  .site-header, .toolbar, .filters, .card__actions, .modal__close, .site-footer { display: none !important; }
+  .site-header, .filters, .card__actions, .modal__close, .site-footer { display: none !important; }
   .modal { position: static; display: block; padding: 0; }
   .modal__backdrop { display: none; }
   .modal__panel { box-shadow: none; max-width: none; }

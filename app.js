@@ -2,7 +2,7 @@
    lock.js 가 암호를 풀어 window.CP_ARCHIVE 를 채운 뒤 window.__cpStartApp() 을 호출합니다. */
 /* =============================================================================
    소아 뇌성마비 아카이브 — app.js
-   data/archive.js 의 window.CP_ARCHIVE 만 읽어 목록·필터·검색·상세를 그립니다.
+   data/archive.js 의 window.CP_ARCHIVE 만 읽어 목록·카테고리·상세를 그립니다.
    새 항목은 데이터 파일에 추가하면 자동 반영됩니다.
    ========================================================================== */
 window.__cpStartApp = function () {
@@ -16,7 +16,7 @@ window.__cpStartApp = function () {
 
   /* 카테고리를 고르기 전에는 카드를 그리지 않고 조용한 첫 화면만 보여 줍니다.
      category 가 null 이면 "아직 아무것도 고르지 않은" 상태입니다. */
-  var state = { query: "", category: null };
+  var state = { category: null };
   var lastFocus = null;
 
   /* ------------------------------------------------------------ 유틸 */
@@ -28,32 +28,6 @@ window.__cpStartApp = function () {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
-
-  function norm(s) {
-    return String(s || "")
-      .toLowerCase()
-      .replace(/[\s\u00a0\-–—_·.,()[\]{}'"’“”\/]/g, "");
-  }
-
-  function itemText(it) {
-    var parts = [it.title, it.titleEn, it.summary, (it.tags || []).join(" "), (it.keywords || []).join(" ")];
-    (it.stats || []).forEach(function (s) { parts.push(s.label + " " + s.value); });
-    (it.glance || []).forEach(function (g) { parts.push(g.label + " " + g.text); });
-    (it.sections || []).forEach(function (sec) {
-      parts.push(sec.heading || "");
-      (sec.paragraphs || []).forEach(function (p) { parts.push(p); });
-      (sec.list || []).forEach(function (p) { parts.push(p); });
-      if (sec.table) {
-        parts.push((sec.table.head || []).join(" "));
-        (sec.table.rows || []).forEach(function (r) { parts.push(r.join(" ")); });
-      }
-    });
-    if (it.source) parts.push(it.source.journal || "", it.source.authors || "");
-    return norm(parts.join(" "));
-  }
-
-  // 검색용 텍스트는 처음 한 번만 계산
-  ITEMS.forEach(function (it) { it._search = itemText(it); });
 
   function sortedItems() {
     var order = {};
@@ -96,12 +70,9 @@ window.__cpStartApp = function () {
   var currentNameEl = document.getElementById("currentName");
   var currentCountEl = document.getElementById("currentCount");
   var resetCatEl = document.getElementById("resetCategory");
-  var statusEl = document.getElementById("statusLine");
   var gridEl = document.getElementById("cardGrid");
   var emptyEl = document.getElementById("emptyState");
   var landingEl = document.getElementById("landingHint");
-  var searchEl = document.getElementById("searchInput");
-  var clearEl = document.getElementById("searchClear");
 
   function menuItemHTML(catId, name, n) {
     return '<button class="menu__item" type="button" data-cat="' + esc(catId) + '">' +
@@ -181,17 +152,15 @@ window.__cpStartApp = function () {
   }
 
   function visibleItems() {
-    var q = norm(state.query);
     return sortedItems().filter(function (it) {
       if (state.category !== null && state.category !== "all" && it.category !== state.category) return false;
-      if (q && it._search.indexOf(q) === -1) return false;
       return true;
     });
   }
 
-  /* 아직 카테고리도 고르지 않고 검색어도 없는 첫 화면 */
+  /* 아직 카테고리를 고르지 않은 첫 화면 */
   function isLanding() {
-    return state.category === null && !state.query;
+    return state.category === null;
   }
 
   function render() {
@@ -201,7 +170,7 @@ window.__cpStartApp = function () {
     emptyEl.hidden = landing || list.length !== 0;
     if (landingEl) landingEl.hidden = !landing;
 
-    // 선택된 카테고리 막대 — 검색어로 좁혀졌을 때는 남은 개수를 보여 줍니다
+    // 선택된 카테고리 막대 — 고른 카테고리와 항목 수를 보여 줍니다
     var chosen = state.category !== null;
     if (currentBarEl) {
       currentBarEl.hidden = !chosen;
@@ -211,18 +180,8 @@ window.__cpStartApp = function () {
       }
     }
 
-    if (landing) {
-      statusEl.innerHTML = "";
-    } else if (state.query) {
-      statusEl.innerHTML = state.query && !chosen
-        ? '"' + esc(state.query) + '" 검색 — <b>' + list.length + "</b>개 항목"
-        : '"' + esc(state.query) + '" 검색';
-    } else {
-      statusEl.innerHTML = "";
-    }
-
-    // 검색창과 카테고리 막대가 모두 비어 있으면 줄을 통째로 숨깁니다
-    if (filtersBoxEl) filtersBoxEl.hidden = landing ? !state.query : false;
+    // 첫 화면에서는 카테고리 막대 줄을 통째로 숨깁니다
+    if (filtersBoxEl) filtersBoxEl.hidden = landing;
 
     // 메뉴 안의 현재 선택 표시
     Array.prototype.forEach.call(menuList.querySelectorAll("[data-cat]"), function (btn) {
@@ -404,10 +363,7 @@ window.__cpStartApp = function () {
   /* 처음 화면(수채화 일러스트 + 오늘 올라온 자료)으로 */
   function goHome() {
     closeMenu(false);
-    searchEl.value = "";
-    state.query = "";
     state.category = null;
-    clearEl.classList.remove("is-visible");
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 무시 */ }
@@ -477,27 +433,13 @@ window.__cpStartApp = function () {
     }
   });
 
-  searchEl.addEventListener("input", function () {
-    state.query = searchEl.value.trim();
-    clearEl.classList.toggle("is-visible", !!state.query);
-    render();
-  });
-
-  clearEl.addEventListener("click", function () {
-    searchEl.value = "";
-    state.query = "";
-    clearEl.classList.remove("is-visible");
-    searchEl.focus();
-    render();
-  });
-
-  document.getElementById("resetFilters").addEventListener("click", function () {
-    searchEl.value = "";
-    state.query = "";
-    state.category = "all";
-    clearEl.classList.remove("is-visible");
-    render();
-  });
+  var resetFiltersEl = document.getElementById("resetFilters");
+  if (resetFiltersEl) {
+    resetFiltersEl.addEventListener("click", function () {
+      state.category = "all";
+      render();
+    });
+  }
 
   modalClose.addEventListener("click", closeModal);
   modal.addEventListener("click", function (e) {
@@ -510,14 +452,6 @@ window.__cpStartApp = function () {
       else if (isMenuOpen()) closeMenu(true);
     }
     trapFocus(e);
-    // "/" 로 검색창 이동
-    if (e.key === "/" && !modal.classList.contains("is-open")) {
-      var t = e.target;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      e.preventDefault();
-      closeMenu(false);
-      searchEl.focus();
-    }
   });
 
   window.addEventListener("hashchange", function () {
