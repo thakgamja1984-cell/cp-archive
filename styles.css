@@ -655,7 +655,6 @@ main {
   letter-spacing: -0.02em;
   color: var(--ink);
 }
-.landing__hint { margin: 7px 0 0; font-size: 13.5px; color: var(--muted); }
 .landing[hidden] { display: none; }
 
 /* 오늘 올라온 자료 — 1~2줄 바로가기 */
@@ -1159,7 +1158,6 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
   .landing { padding: 24px 16px 52px; font-size: 13.5px; }
   .landing__img { margin-bottom: 16px; }
   .landing__title { font-size: 18.5px; }
-  .landing__hint { margin-top: 6px; font-size: 13px; }
   .today { margin-top: 24px; }
   .today__title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .filters { padding-top: 13px; }
