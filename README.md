@@ -4,9 +4,10 @@
 콘텐츠(치료 정리·논문 요약)와 논문 PDF 는 모두 **AES-256-GCM** 으로 암호화되어 있습니다.
 
 - `data/archive.enc.json` — 아카이브 데이터 (PBKDF2-SHA256 100,000회 → AES-256-GCM)
-- `pdfs/*.pdf.enc` — 논문 PDF 암호문
+- `pdfs/<YYYY-MM-DD-pmid>/<name>.pdf.enc` — 논문 PDF 암호문 (논문별 폴더)
+- `pdfs/<YYYY-MM-DD-pmid>/<name>-methods.gif.enc` — 연구방법 단계별 도식 GIF 암호문
 - `assets/landing-graphic.png` — 첫 화면 일러스트(내용이 담기지 않은 그림)
-- 평문 데이터·평문 PDF 는 이 저장소에 없습니다.
+- 평문 데이터·평문 PDF·평문 GIF 는 이 저장소에 없습니다.
 
 ## 열람
 

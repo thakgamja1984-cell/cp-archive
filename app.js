@@ -219,6 +219,64 @@ window.__cpStartApp = function () {
     return html;
   }
 
+  /* 연구방법 단계별 도식 GIF — 상세 모달의 '한눈에 보는 요약' 바로 아래에 놓습니다.
+     이미지는 처음부터 src 를 채우지 않고 data-enc-src 에 경로만 둡니다.
+     · 로컬(평문)에서는 hydrateAssets 가 경로를 그대로 src 에 넣고,
+     · 배포본에서는 lock.js 가 window.__cpResolveAsset 으로 복호화한 blob: URL 을 돌려줍니다. */
+  function methodsGifHTML(it) {
+    if (!it.methodsGif) return "";
+    return '<figure class="methods-gif">' +
+      '<figcaption class="methods-gif__cap">' +
+        '<span class="methods-gif__title">연구방법 한눈에 보기 (GIF)</span>' +
+        '<span class="methods-gif__rule"></span>' +
+        '<span class="methods-gif__tag">연구 대상 → 설계 → 중재 → 평가</span>' +
+      "</figcaption>" +
+      '<div class="methods-gif__frame">' +
+        '<img class="methods-gif__img" data-enc-src="' + esc(it.methodsGif) + '" ' +
+          'alt="' + esc(it.title) + ' — 연구방법 단계별 도식" width="900" height="540" decoding="async" />' +
+      "</div>" +
+      '<p class="methods-gif__note" hidden></p>' +
+    "</figure>";
+  }
+
+  /* data-enc-src 이미지를 실제 화면에 붙입니다(로컬은 그대로, 배포본은 복호화). */
+  function hydrateAssets(root) {
+    if (!root) return;
+    var imgs = root.querySelectorAll("img[data-enc-src]");
+    Array.prototype.forEach.call(imgs, function (img) {
+      var path = img.getAttribute("data-enc-src");
+      if (!path) return;
+      var fig = img.closest ? img.closest(".methods-gif") : null;
+      var note = fig ? fig.querySelector(".methods-gif__note") : null;
+
+      function fail(msg) {
+        img.classList.remove("is-loading");
+        img.classList.add("is-error");
+        if (note) {
+          note.hidden = false;
+          note.textContent = msg || "연구방법 도식을 불러오지 못했습니다.";
+        }
+      }
+
+      img.classList.add("is-loading");
+      var resolver = window.__cpResolveAsset;
+      if (typeof resolver !== "function") {
+        img.addEventListener("load", function () { img.classList.remove("is-loading"); });
+        img.addEventListener("error", function () { fail(); });
+        img.src = path;
+        return;
+      }
+      Promise.resolve(resolver(path)).then(function (url) {
+        if (!url) throw new Error("복호화 결과가 비어 있습니다.");
+        img.addEventListener("load", function () { img.classList.remove("is-loading"); });
+        img.addEventListener("error", function () { fail(); });
+        img.src = url;
+      }).catch(function (err) {
+        fail("연구방법 도식을 열지 못했습니다." + ((err && err.message) ? " " + err.message : ""));
+      });
+    });
+  }
+
   function modalHTML(it) {
     var cat = CAT_MAP[it.category] || { name: it.category };
     var accent = ACCENTS[it.category] || "#ac4163";
@@ -281,7 +339,7 @@ window.__cpStartApp = function () {
         '<p class="modal__verdict">' + esc(it.summary) + "</p>" +
         '<div class="modal__meta">' + metaBits.join("") + "</div>" +
       "</div>" +
-      '<div class="modal__body">' + glance + body + sourceBlock + "</div>" +
+      '<div class="modal__body">' + glance + methodsGifHTML(it) + body + sourceBlock + "</div>" +
       (links || actions
         ? '<div class="modal__foot">' + links + actions + "</div>"
         : "") +
@@ -293,6 +351,7 @@ window.__cpStartApp = function () {
     if (!it) return;
     lastFocus = document.activeElement;
     modalContent.innerHTML = modalHTML(it);
+    hydrateAssets(modalContent);
     modal.hidden = false;
     modal.classList.add("is-open");
     document.body.style.overflow = "hidden";

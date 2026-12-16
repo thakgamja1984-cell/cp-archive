@@ -11,7 +11,7 @@
   var STORE_KEY = "cpArchiveKey.v1";
   var MIN_ITER = 100000;
   /* 빌드 시각 — PDF 암호문도 이전 빌드 캐시를 쓰지 않도록 URL 에 붙인다 */
-  var BUILD_VERSION = "20261216092729";
+  var BUILD_VERSION = "20261216094726";
 
   var lockEl = document.getElementById("cpLock");
   var formEl = document.getElementById("cpLockForm");
@@ -206,6 +206,7 @@
       return;
     }
     addLockButton();
+    hydrateEncImages(document);
     window.__CP_ARCHIVE_UNLOCKED = true;
   }
 
@@ -244,6 +245,61 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 180000);
     }
   }
+
+  /* ---------------------------------------------------------- 이미지(연구방법 GIF) */
+  /* 모달에 들어가는 연구방법 GIF 는 pdfs/.../<name>-methods.gif.enc 로 암호화되어 있다.
+     app.js 가 img[data-enc-src] 를 만나면 window.__cpResolveAsset(path) 를 불러
+     이 브라우저에서 복호화한 blob: URL 을 src 에 꿶는다(같은 경로는 한 번만 받는다). */
+  var assetCache = {};
+
+  function imageMime(path) {
+    if (/\.gif$/i.test(path)) return "image/gif";
+    if (/\.jpe?g$/i.test(path)) return "image/jpeg";
+    if (/\.png$/i.test(path)) return "image/png";
+    if (/\.webp$/i.test(path)) return "image/webp";
+    return "application/octet-stream";
+  }
+
+  function resolveAsset(path) {
+    if (!currentKey) return Promise.reject(new Error("먼저 잠금을 해제해 주세요."));
+    var clean = String(path || "").split("?")[0].split("#")[0];
+    if (!clean) return Promise.reject(new Error("이미지 경로가 비어 있습니다."));
+    if (assetCache[clean]) return assetCache[clean];
+    var url = /\.(gif|png|jpe?g|webp)$/i.test(clean) ? clean + ".enc" : clean;
+    if (BUILD_VERSION && url.indexOf("?") === -1) url += "?v=" + BUILD_VERSION;
+    var job = fetchJSON(url, "force-cache")
+      .then(function (payload) {
+        return decryptPayload(currentKey, payload).then(function (bytes) {
+          return URL.createObjectURL(new Blob([bytes], { type: imageMime(clean) }));
+        });
+      })
+      .catch(function (err) {
+        delete assetCache[clean];
+        throw err;
+      });
+    assetCache[clean] = job;
+    return job;
+  }
+  window.__cpResolveAsset = resolveAsset;
+
+  /* app.js 가 직접 복호화하지 못한 이미지가 남아 있으면 마저 붙인다(버전 차이 대비). */
+  function hydrateEncImages(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var imgs = scope.querySelectorAll("img[data-enc-src]");
+    Array.prototype.forEach.call(imgs, function (img) {
+      if (img.getAttribute("src")) return;   /* app.js 가 이미 붙였으면 그대로 둔다 */
+      var path = img.getAttribute("data-enc-src");
+      if (!path) return;
+      resolveAsset(path)
+        .then(function (url) {
+          img.addEventListener("load", function () { img.classList.remove("is-loading"); });
+          img.addEventListener("error", function () { img.classList.add("is-error"); });
+          img.src = url;
+        })
+        .catch(function (err) { console.error(err); });
+    });
+  }
+  window.__cpHydrateEncImages = hydrateEncImages;
 
   function downloadPdfBlob(blob, name) {
     var url = URL.createObjectURL(blob);

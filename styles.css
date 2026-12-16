@@ -1090,6 +1090,75 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
   word-break: keep-all;
 }
 
+/* 연구방법 단계별 도식 GIF — 상세 모달 */
+.methods-gif {
+  margin: 0 0 28px;
+  padding: 0;
+}
+.methods-gif__cap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+.methods-gif__title {
+  font-family: var(--font-heading, "Noto Sans KR", sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.methods-gif__rule {
+  flex: 1;
+  min-width: 20px;
+  height: 1px;
+  background: var(--line);
+}
+.methods-gif__tag {
+  font-size: 11.5px;
+  color: var(--faint);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.methods-gif__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  box-shadow: var(--shadow-sm);
+  aspect-ratio: 900 / 540;
+}
+.methods-gif__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+/* 복호화·로딩 중에는 부드러운 자리표시 */
+.methods-gif__img.is-loading {
+  opacity: 0;
+  background: linear-gradient(100deg, var(--surface-alt) 20%, var(--bg-deep, #f7e9ee) 45%, var(--surface-alt) 70%);
+  background-size: 220% 100%;
+  animation: methods-gif-shimmer 1.3s ease-in-out infinite;
+}
+.methods-gif__img.is-error { display: none; }
+@keyframes methods-gif-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -20% 0; }
+}
+.methods-gif__note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 .modal__foot {
   padding: 16px 36px 26px;
   border-top: 1px solid var(--line);
@@ -1184,6 +1253,9 @@ td.is-num, th.is-num { font-variant-numeric: tabular-nums; text-align: right; wh
   .modal__foot { padding: 14px 16px 24px; }
   .modal__close { top: 10px; right: 10px; }
   .glance__grid { grid-template-columns: 1fr; }
+  .methods-gif__tag { display: none; }
+  .methods-gif { margin-bottom: 22px; }
+  .methods-gif__title { font-size: 14.5px; }
   .modal__actions { margin-left: 0; width: 100%; }
   .modal__actions .btn { flex: 1; justify-content: center; }
   .section p, .section ul li { font-size: 14px; }

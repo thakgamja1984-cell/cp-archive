@@ -2,4 +2,5 @@
 .publish-secret
 data/archive.js
 *.pdf
+*.gif
 scripts/
