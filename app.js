@@ -88,6 +88,7 @@ window.__cpStartApp = function () {
     menuList.innerHTML = menuHtml;
 
     var papers = countBy("paper");
+    var insta = countBy("instagram");
 
     var fu = document.getElementById("footerUpdated");
     if (fu) {
@@ -96,7 +97,8 @@ window.__cpStartApp = function () {
     }
 
     var fc = document.getElementById("footCount");
-    if (fc) fc.textContent = "치료 정리 " + (ITEMS.length - papers) + " · 논문 " + papers;
+    if (fc) fc.textContent = "치료 정리 " + (ITEMS.length - papers - insta) + " · 논문 " + papers +
+      (insta ? " · 인스타그램 " + insta : "");
   }
 
   /* ------------------------------------------------------------ 카드 */
@@ -170,6 +172,16 @@ window.__cpStartApp = function () {
     emptyEl.hidden = landing || list.length !== 0;
     if (landingEl) landingEl.hidden = !landing;
 
+    // 빈 카테고리(예: 아직 인스타그램 자료가 0건일 때) 안내 문구
+    var emptyTitleEl = document.getElementById("emptyTitle");
+    if (emptyTitleEl) {
+      emptyTitleEl.textContent = state.category === "instagram"
+        ? "아직 인스타그램 자료가 없습니다"
+        : "아직 이 카테고리에 자료가 없습니다";
+    }
+    var emptyNoteEl = document.getElementById("emptyNote");
+    if (emptyNoteEl) emptyNoteEl.hidden = state.category !== "instagram";
+
     // 선택된 카테고리 막대 — 고른 카테고리와 항목 수를 보여 줍니다
     var chosen = state.category !== null;
     if (currentBarEl) {
@@ -195,7 +207,7 @@ window.__cpStartApp = function () {
   var modalPanel = document.getElementById("modalPanel");
   var modalContent = document.getElementById("modalContent");
   var modalClose = document.getElementById("modalClose");
-  var ACCENTS = { pt: "#ac4163", ot: "#ab4c31", st: "#7a529e", si: "#436f68", paper: "#ac4163" };
+  var ACCENTS = { pt: "#ac4163", ot: "#ab4c31", st: "#7a529e", si: "#436f68", paper: "#ac4163", instagram: "#9b4f7a" };
 
   function sectionHTML(sec) {
     var html = '<section class="section"><h3 class="section__title">' + esc(sec.heading) + "</h3>";
